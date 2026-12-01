@@ -17,6 +17,7 @@ import liquibase.structure.DatabaseObject;
 import liquibase.structure.core.*;
 import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -72,10 +73,15 @@ public class ForeignKeySnapshotGeneratorDatabricks extends ForeignKeySnapshotGen
                                 .getJdbcCatalogName(schema), ((AbstractJdbcDatabase) database).getJdbcSchemaName(schema),
                         database.correctObjectName(table.getName(), Table.class), null);
 
+                List<ForeignKey> outgoingForeignKeys = table.getAttribute("outgoingForeignKeys", List.class);
+                if (outgoingForeignKeys == null) {
+                    outgoingForeignKeys = new ArrayList<>();
+                    table.setAttribute("outgoingForeignKeys", outgoingForeignKeys);
+                }
                 for (CachedRow row : importedKeyMetadataResultSet) {
                     ForeignKey fk = new ForeignKey().setName(row.getString("FK_NAME")).setForeignKeyTable(table);
                     if (seenFks.add(fk.getName())) {
-                        table.getOutgoingForeignKeys().add(fk);
+                        outgoingForeignKeys.add(fk);
                     }
                 }
             } catch (Exception e) {

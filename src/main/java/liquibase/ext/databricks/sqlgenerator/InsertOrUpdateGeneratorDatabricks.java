@@ -24,6 +24,9 @@ public class InsertOrUpdateGeneratorDatabricks extends InsertOrUpdateGenerator {
         StringBuilder columns = new StringBuilder();
         StringBuilder values = new StringBuilder();
 
+        if (insertOrUpdateStatement.getColumnValues().isEmpty()) {
+            return "INSERT () VALUES ()";
+        }
         for (String columnKey : insertOrUpdateStatement.getColumnValues().keySet()) {
             columns.append(",");
             columns.append(columnKey);
@@ -44,7 +47,7 @@ public class InsertOrUpdateGeneratorDatabricks extends InsertOrUpdateGenerator {
         for (String columnKey : insertOrUpdateStatement.getColumnValues().keySet()) {
 
             // Databricks does not support updating an identity column, so don't update if the column is part of the key you're merging on
-            if ((insertOrUpdateStatement.getAllowColumnUpdate(columnKey)) && (!whereClause.contains(columnKey))) {
+            if (insertOrUpdateStatement.getAllowColumnUpdate(columnKey) && !isKeyColumn(insertOrUpdateStatement, columnKey)) {
                 sql.append("target.").append(columnKey).append(" = ");
                 sql.append(convertToString(insertOrUpdateStatement.getColumnValue(columnKey), database));
                 sql.append(",");
@@ -56,6 +59,16 @@ public class InsertOrUpdateGeneratorDatabricks extends InsertOrUpdateGenerator {
         }
 
         return sql.toString();
+    }
+
+    private boolean isKeyColumn(InsertOrUpdateStatement statement, String columnKey) {
+        String primaryKey = statement.getPrimaryKey();
+        if (primaryKey == null) {
+            return false;
+        }
+        return java.util.Arrays.stream(primaryKey.split(","))
+                .map(String::trim)
+                .anyMatch(columnKey::equals);
     }
 
     @Override
