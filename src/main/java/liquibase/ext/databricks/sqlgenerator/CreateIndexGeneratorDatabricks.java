@@ -80,24 +80,20 @@ public class CreateIndexGeneratorDatabricks extends CreateIndexGenerator {
 
         // if no cluster columns, then cluster by NONE - un-clustered Delta Table
         if (!iterator.hasNext()) {
-
-            buffer.append(" NONE ");
+            buffer.append("NONE");
         }
         else {
-
             buffer.append("(");
 
             while (iterator.hasNext()) {
                 AddColumnConfig column = iterator.next();
-
                 buffer.append(column.getName());
-
                 if (iterator.hasNext()) {
                     buffer.append(", ");
                 }
             }
+            buffer.append(")");
         }
-        buffer.append(")");
 
         return new Sql[] {new UnparsedSql(buffer.toString(), getAffectedIndex(statement))};
     }
