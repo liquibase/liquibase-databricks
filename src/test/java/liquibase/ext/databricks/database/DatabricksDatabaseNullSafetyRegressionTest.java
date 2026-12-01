@@ -1,5 +1,7 @@
 package liquibase.ext.databricks.database;
 
+import java.sql.Statement;
+
 import liquibase.database.DatabaseConnection;
 import liquibase.exception.DatabaseException;
 import org.junit.jupiter.api.Test;
@@ -29,7 +31,7 @@ class DatabricksDatabaseNullSafetyRegressionTest {
     void nullSchemaNameFromMetadataDoesNotThrowNullPointerException() throws Exception {
         DatabricksConnection connection = mock(DatabricksConnection.class);
         when(connection.getCatalog()).thenReturn("catalog");
-        java.sql.Statement statement = mock(java.sql.Statement.class);
+        Statement statement = mock(Statement.class);
         ResultSet currentSchema = mock(ResultSet.class);
         when(connection.createStatement()).thenReturn(statement);
         when(statement.executeQuery("SELECT CURRENT_SCHEMA()")).thenReturn(currentSchema);

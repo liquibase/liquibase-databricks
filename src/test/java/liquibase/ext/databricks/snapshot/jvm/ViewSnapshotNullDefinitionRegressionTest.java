@@ -1,5 +1,7 @@
 package liquibase.ext.databricks.snapshot.jvm;
 
+import java.util.HashMap;
+
 import liquibase.Scope;
 import liquibase.executor.Executor;
 import liquibase.executor.ExecutorService;
@@ -34,7 +36,7 @@ class ViewSnapshotNullDefinitionRegressionTest {
     void nullDefinitionUsesThePlaceholderInsteadOfThrowing() throws Exception {
         Executor executor = mock(Executor.class);
         Scope.getCurrentScope().getSingleton(ExecutorService.class).setExecutor("jdbc", database, executor);
-        Map<String, Object> viewRow = new java.util.HashMap<>();
+        Map<String, Object> viewRow = new HashMap<>();
         viewRow.put("VIEW_DEFINITION", null);
         when(executor.queryForList(any()))
                 .thenReturn(List.of(viewRow))

@@ -1,5 +1,7 @@
 package liquibase.ext.databricks.diff.output.changelog;
 
+import java.util.Arrays;
+
 import liquibase.change.Change;
 import liquibase.change.core.SetTableRemarksChange;
 import liquibase.database.Database;
@@ -42,8 +44,8 @@ class ChangedGeneratorsRegressionTest {
                 .fixChanged(view, differences, new DiffOutputControl(), databricks, databricks, chain);
 
         assertNotNull(changes);
-        assertTrue(java.util.Arrays.stream(changes).anyMatch(AlterViewPropertiesChangeDatabricks.class::isInstance));
-        assertTrue(java.util.Arrays.stream(changes).anyMatch(SetTableRemarksChange.class::isInstance));
+        assertTrue(Arrays.stream(changes).anyMatch(AlterViewPropertiesChangeDatabricks.class::isInstance));
+        assertTrue(Arrays.stream(changes).anyMatch(SetTableRemarksChange.class::isInstance));
     }
 
     @Test
