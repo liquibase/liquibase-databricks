@@ -12,8 +12,10 @@ import liquibase.structure.AbstractDatabaseObject;
 import liquibase.structure.core.Table;
 import liquibase.structure.core.View;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -103,17 +105,67 @@ public class ChangedTblPropertiesUtil {
     /**
      * Convert the reference value to a map excluding delta parameters
      */
+    private static List<String> splitOutsideQuotes(String input, char delimiter) {
+        List<String> parts = new ArrayList<>();
+        if (input == null || input.isEmpty()) {
+            return parts;
+        }
+        StringBuilder current = new StringBuilder();
+        boolean inSingle = false;
+        boolean inDouble = false;
+        for (int i = 0; i < input.length(); i++) {
+            char ch = input.charAt(i);
+            if (ch == '\\' && i + 1 < input.length()) {
+                current.append(ch).append(input.charAt(++i));
+                continue;
+            }
+            if (ch == '\'' && !inDouble) {
+                inSingle = !inSingle;
+                current.append(ch);
+            } else if (ch == '"' && !inSingle) {
+                inDouble = !inDouble;
+                current.append(ch);
+            } else if (ch == delimiter && !inSingle && !inDouble) {
+                parts.add(current.toString());
+                current.setLength(0);
+            } else {
+                current.append(ch);
+            }
+        }
+        parts.add(current.toString());
+        return parts;
+    }
+
+    private static String[] splitFirstOutsideQuotes(String input, char delimiter) {
+        boolean inSingle = false;
+        boolean inDouble = false;
+        for (int i = 0; i < input.length(); i++) {
+            char ch = input.charAt(i);
+            if (ch == '\\' && i + 1 < input.length()) {
+                i++;
+                continue;
+            }
+            if (ch == '\'' && !inDouble) {
+                inSingle = !inSingle;
+            } else if (ch == '"' && !inSingle) {
+                inDouble = !inDouble;
+            } else if (ch == delimiter && !inSingle && !inDouble) {
+                return new String[]{input.substring(0, i).trim(), input.substring(i + 1).trim()};
+            }
+        }
+        return new String[0];
+    }
+
     private static Map<String, String> convertToMapExcludingDeltaParameters(Object referenceValueObject) {
         String referenceValue = referenceValueObject == null ? "" : referenceValueObject.toString();
-        return Arrays.stream(referenceValue.split(SPLIT_ON_COMMAS))
-                .map(s -> s.split(SPLIT_ON_EQUALS))
-                .filter(a -> a.length > 1)
-                .map(a -> new String[]{a[0].trim(), a[1].trim()})
+        return splitOutsideQuotes(referenceValue, ',').stream()
+                .map(s -> splitFirstOutsideQuotes(s, '='))
+                .filter(a -> a.length == 2)
                 .filter(a -> {
                     String propertyName = a[0].replace("'", "");
                     return !propertyName.startsWith("delta.") || ALLOWED_DELTA_PROPERTIES.contains(propertyName);
                 })
-                .collect(Collectors.toMap(a -> a[0], a -> a[1]));
+                .collect(Collectors.toMap(a -> a[0], a -> a[1], (existing, replacement) -> replacement));
     }
 
     /**
