@@ -39,11 +39,12 @@ public class AlterTablePropertiesGeneratorDatabricks extends AbstractSqlGenerato
         if (statement.getSetExtendedTableProperties() != null) {
             buffer.append(" SET TBLPROPERTIES (");
             buffer.append(statement.getSetExtendedTableProperties().getTblProperties());
+            buffer.append(")");
         } else if (statement.getUnsetExtendedTableProperties() != null) {
             buffer.append(" UNSET TBLPROPERTIES (");
             buffer.append(statement.getUnsetExtendedTableProperties().getTblProperties());
+            buffer.append(")");
         }
-        buffer.append(")");
 
         return new Sql[]{
                 new UnparsedSql(buffer.toString())
