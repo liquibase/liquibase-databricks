@@ -116,7 +116,7 @@ jobs:
           cache: "maven"
 
       - name: Set up Maven settings.xml
-        uses: liquibase/build-logic/.github/actions/setup-maven-settings@7cb4fceb544f2d0bebda1bc3560d316ac9c33237 # main
+        uses: liquibase/build-logic/.github/actions/setup-maven-settings@f07e7c08b5691828dbf0313c8b1b07aa58c87c7a # main
         with:
           gpm-token: ${{ env.LIQUIBOT_PAT_GPM_ACCESS }}
           releases-enabled: 'false'
