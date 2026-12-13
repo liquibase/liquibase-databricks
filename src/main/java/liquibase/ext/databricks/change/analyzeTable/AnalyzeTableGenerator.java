@@ -46,13 +46,13 @@ public class AnalyzeTableGenerator extends AbstractSqlGenerator<AnalyzeTableStat
              String partitionColumnValue = partitionMap.getValue();
 
             // append partition column for each map element, but there should only be one
-            sql.append(" PARTITION (").append(partitionColumnName).append(" = '").append(partitionColumnValue).append("') ");
+            sql.append(" PARTITION (").append(partitionColumnName).append(" = '").append(partitionColumnValue).append("')");
 
 
         }
 
         if (!statement.getAnalyzeColumns().isEmpty()) {
-            sql.append("COMPUTE STATISTICS FOR COLUMNS  (").append(String.join(", ", statement.getAnalyzeColumns())).append(")");
+            sql.append(" COMPUTE STATISTICS FOR COLUMNS  (").append(String.join(", ", statement.getAnalyzeColumns())).append(")");
         }
         else {
             sql.append(" COMPUTE STATISTICS");

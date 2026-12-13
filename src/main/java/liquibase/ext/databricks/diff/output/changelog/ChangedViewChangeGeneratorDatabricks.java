@@ -8,6 +8,7 @@ import liquibase.diff.output.DiffOutputControl;
 import liquibase.diff.output.changelog.ChangeGeneratorChain;
 import liquibase.diff.output.changelog.core.ChangedViewChangeGenerator;
 import liquibase.ext.databricks.change.AbstractAlterPropertiesChangeDatabricks;
+import liquibase.ext.databricks.change.createView.CreateViewChangeDatabricks;
 import liquibase.ext.databricks.database.DatabricksDatabase;
 import liquibase.structure.DatabaseObject;
 import liquibase.structure.core.View;
@@ -18,6 +19,24 @@ import static liquibase.ext.databricks.diff.output.changelog.ChangedTblPropertie
 
 
 public class ChangedViewChangeGeneratorDatabricks extends ChangedViewChangeGenerator {
+
+    private static Change[] concat(Change[] left, Change[] right) {
+        int leftLength = left == null ? 0 : left.length;
+        int rightLength = right == null ? 0 : right.length;
+        Change[] result = new Change[leftLength + rightLength];
+        if (leftLength > 0) {
+            System.arraycopy(left, 0, result, 0, leftLength);
+        }
+        if (rightLength > 0) {
+            System.arraycopy(right, 0, result, leftLength, rightLength);
+        }
+        return result;
+    }
+
+    @Override
+    protected liquibase.change.core.CreateViewChange createViewChange() {
+        return new CreateViewChangeDatabricks();
+    }
 
     @Override
     public int getPriority(Class<? extends DatabaseObject> objectType, Database database) {
@@ -34,12 +53,7 @@ public class ChangedViewChangeGeneratorDatabricks extends ChangedViewChangeGener
             if (difference.getField().equals("tblProperties")) {
                 AbstractAlterPropertiesChangeDatabricks[] change = getAlterViewPropertiesChangeDatabricks((View) changedObject, control, difference);
 
-                if (changes == null) {
-                    changes = change;
-                } else {
-                    changes = Arrays.copyOf(changes, changes.length + change.length);
-                    System.arraycopy(change, 0, changes, changes.length - change.length, change.length);
-                }
+                changes = concat(changes, change);
                 differences.removeDifference("tblProperties");
             }
         }
@@ -47,12 +61,7 @@ public class ChangedViewChangeGeneratorDatabricks extends ChangedViewChangeGener
         if (differences.hasDifferences()) {
             Change[] otherChanges = super.fixChanged(changedObject, differences, control, referenceDatabase, comparisonDatabase, chain);
             if (otherChanges != null) {
-                if (changes == null) {
-                    changes = otherChanges;
-                } else {
-                    changes = Arrays.copyOf(changes, changes.length + otherChanges.length);
-                    System.arraycopy(otherChanges, 0, changes, changes.length - otherChanges.length, otherChanges.length);
-                }
+                changes = concat(changes, otherChanges);
             }
         }
 

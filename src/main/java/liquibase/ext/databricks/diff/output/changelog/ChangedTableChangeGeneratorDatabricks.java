@@ -43,24 +43,30 @@ public class ChangedTableChangeGeneratorDatabricks extends ChangedTableChangeGen
             if (difference.getField().equals("tblProperties")) {
                 AbstractAlterPropertiesChangeDatabricks[] change = getAlterTablePropertiesChangeDatabricks((Table) changedObject, control, difference);
 
-                if (changes == null || changes.length == 0) {
-                    changes = change;
-                } else {
-                    changes = Arrays.copyOf(changes, changes.length + change.length);
-                    System.arraycopy(change, 0, changes, changes.length - change.length, change.length);
-                }
+                changes = concat(changes, change);
             }
             if (difference.getField().equals("clusteringColumns")) {
                 AlterClusterChangeDatabricks[] change = getAlterClusterChangeDatabricks((Table) changedObject, control, difference);
-                if (changes == null || changes.length == 0) {
-                    changes = change;
-                } else {
-                    changes = Arrays.copyOf(changes, changes.length + change.length);
-                    System.arraycopy(change, 0, changes, changes.length - change.length, change.length);
-                }
+                changes = concat(changes, change);
             }
         }
         return changes;
+    }
+
+    private static Change[] concat(Change[] left, Change[] right) {
+        int leftLength = left == null ? 0 : left.length;
+        int rightLength = right == null ? 0 : right.length;
+        if (leftLength == 0 && rightLength == 0) {
+            return new Change[0];
+        }
+        Change[] result = new Change[leftLength + rightLength];
+        if (leftLength > 0) {
+            System.arraycopy(left, 0, result, 0, leftLength);
+        }
+        if (rightLength > 0) {
+            System.arraycopy(right, 0, result, leftLength, rightLength);
+        }
+        return result;
     }
 
     private AlterClusterChangeDatabricks[] getAlterClusterChangeDatabricks(Table changedObject, DiffOutputControl control, Difference difference) {

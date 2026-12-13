@@ -68,6 +68,9 @@ public class ViewSnapshotGeneratorDatabricks extends ViewSnapshotGenerator {
     private String getViewDefinition(List<Map<String, ?>> viewsMetadataRs) {
         Map<String, ?> row = viewsMetadataRs.get(0);
         String definition = (String) row.get("VIEW_DEFINITION");
+        if (definition == null) {
+            return "[CANNOT READ VIEW DEFINITION]";
+        }
 
         int length = definition.length();
         if (length > 0 && definition.charAt(length - 1) == 0) {
