@@ -22,6 +22,8 @@ public class CreateTableStatementDatabricks extends CreateTableStatement {
 
     public CreateTableStatementDatabricks(String catalogName, String schemaName, String tableName) {
         super(catalogName, schemaName, tableName);
+        this.clusterColumns = new ArrayList<>();
+        this.partitionColumns = new ArrayList<>();
     }
 
     public void setPartitionColumns(String partitionColumns) {
