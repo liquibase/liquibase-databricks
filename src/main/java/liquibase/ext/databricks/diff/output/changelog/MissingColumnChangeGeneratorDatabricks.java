@@ -101,10 +101,11 @@ public class MissingColumnChangeGeneratorDatabricks extends MissingColumnChangeG
     private AddNotNullConstraintChange handleNotNull(Column column, DiffOutputControl control, AddColumnChange addColumnChange) {
         AddColumnConfig addColumnConfig = addColumnChange.getColumns().get(0);
         ConstraintsConfig constraints = addColumnConfig.getConstraints();
+        String notNullConstraintName = constraints.getNotNullConstraintName();
         constraints.setNullable((Boolean) null);
         constraints.setNullable((String) null);
         constraints.setNotNullConstraintName(null);
-        AddNotNullConstraintChange addNotNullConstraintChange = createAddNotNullConstraintChange(addColumnConfig, constraints);
+        AddNotNullConstraintChange addNotNullConstraintChange = createAddNotNullConstraintChange(addColumnConfig, constraints, notNullConstraintName);
         if (control.getIncludeCatalog()) {
             addNotNullConstraintChange.setCatalogName(column.getRelation().getSchema().getCatalog().getName());
         }
@@ -115,12 +116,12 @@ public class MissingColumnChangeGeneratorDatabricks extends MissingColumnChangeG
         return addNotNullConstraintChange;
     }
 
-    private AddNotNullConstraintChange createAddNotNullConstraintChange(AddColumnConfig column, ConstraintsConfig constraints) {
+    private AddNotNullConstraintChange createAddNotNullConstraintChange(AddColumnConfig column, ConstraintsConfig constraints, String notNullConstraintName) {
         AddNotNullConstraintChange addNotNullConstraintChange = new AddNotNullConstraintChange();
         addNotNullConstraintChange.setColumnName(column.getName());
         addNotNullConstraintChange.setColumnDataType(column.getType());
         addNotNullConstraintChange.setValidate(constraints.getValidateNullable());
-        addNotNullConstraintChange.setConstraintName(constraints.getNotNullConstraintName());
+        addNotNullConstraintChange.setConstraintName(notNullConstraintName);
         return addNotNullConstraintChange;
     }
 
