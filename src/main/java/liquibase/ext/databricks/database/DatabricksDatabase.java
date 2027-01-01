@@ -98,7 +98,10 @@ public class DatabricksDatabase extends AbstractJdbcDatabase {
 
     @Override
     public boolean isCorrectDatabaseImplementation(DatabaseConnection conn) throws DatabaseException {
-        return PRODUCT_NAME.equalsIgnoreCase(conn.getDatabaseProductName()) || conn.getDatabaseProductName().equalsIgnoreCase("SparkSQL") || conn.getDatabaseProductName().equalsIgnoreCase("spark");
+        String productName = conn.getDatabaseProductName();
+        return PRODUCT_NAME.equalsIgnoreCase(productName)
+                || "SparkSQL".equalsIgnoreCase(productName)
+                || "spark".equalsIgnoreCase(productName);
     }
 
     @Override
@@ -356,7 +359,8 @@ public class DatabricksDatabase extends AbstractJdbcDatabase {
             String schemaName = getConnectionSchemaName();
             ResultSet schemasAlikeUsed = connection.getMetaData().getSchemas(catalogName, schemaName);
             while (schemasAlikeUsed.next()) {
-                if (schemasAlikeUsed.getString(1).equals(schemaName)) {
+                String foundSchemaName = schemasAlikeUsed.getString(1);
+                if (foundSchemaName != null && foundSchemaName.equals(schemaName)) {
                     return;
                 }
             }
